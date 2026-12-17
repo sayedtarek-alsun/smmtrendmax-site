@@ -612,3 +612,12 @@ h1,h2,h3,h4,p{margin:0}
 .auth-note a{color:var(--accent-2)}
 
 [hidden]{display:none !important}
+
+/* orders */
+.status-chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap}
+.st-pending{background:rgba(125,141,166,.15);color:var(--muted)}
+.st-processing{background:var(--accent-wash);color:var(--accent-2);border:1px solid var(--accent-wash-border)}
+.st-done{background:rgba(16,185,129,.14);color:var(--success)}
+.st-cancel{background:rgba(239,68,68,.14);color:var(--danger)}
+.progress-note{margin-top:6px;font-size:11px;color:var(--muted)}
+.mini-input.wide{width:190px}

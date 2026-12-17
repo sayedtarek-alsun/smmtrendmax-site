@@ -18,6 +18,7 @@
     if (tab === 'overview') loadOverview();
     if (tab === 'services') loadServices();
     if (tab === 'users') loadUsers();
+    if (tab === 'orders') loadOrders();
     if (tab === 'resets') loadResets();
   }
 
@@ -194,6 +195,46 @@
       $('#linkValue').value = data.url;
       $('#linkOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
       toast('اتعمل لينك صالح ' + data.expires_in_hours + ' ساعة', 'ok');
+    } catch (err) { toast(err.message); }
+  }
+
+  /* ---------------- orders ---------------- */
+  const ORDER_STATUS = [
+    ['pending', 'قيد الانتظار'], ['processing', 'جاري التنفيذ'],
+    ['completed', 'مكتمل'], ['canceled', 'ملغي'],
+  ];
+
+  async function loadOrders() {
+    try {
+      const data = await API.call('/api/admin/orders');
+      $('#orderTableBody').innerHTML = data.orders.map((o) => `
+        <tr>
+          <td class="mono">#${o.id}</td>
+          <td><b>${esc(o.username)}</b></td>
+          <td class="small">${esc(o.service_name)}</td>
+          <td class="small"><a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.link.replace(/^https?:\/\//, '').slice(0, 30))}…</a></td>
+          <td class="mono">${Number(o.quantity).toLocaleString('en-US')}</td>
+          <td class="mono">${fmt(o.charge)}</td>
+          <td>
+            <select class="mini-input" id="ost-${o.id}">
+              ${ORDER_STATUS.map(([v, l]) => `<option value="${v}"${o.status === v ? ' selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </td>
+          <td><input class="mini-input wide" id="onote-${o.id}" value="${esc(o.progress_note || '')}" placeholder="مثال: جاري العمل على تسريع الطلب"></td>
+          <td><button class="mini" data-order="${o.id}">حفظ</button></td>
+        </tr>`).join('') || '<tr><td colspan="9" class="empty-cell">مفيش طلبات لسه.</td></tr>';
+
+      $$('[data-order]').forEach((b) => b.addEventListener('click', () => saveOrder(Number(b.dataset.order))));
+    } catch (err) { toast(err.message); }
+  }
+
+  async function saveOrder(id) {
+    const status = $('#ost-' + id).value;
+    const progress_note = $('#onote-' + id).value.trim();
+    try {
+      await API.call('/api/admin/orders/' + id, { method: 'PATCH', body: { status, progress_note } });
+      toast('اتحدث الطلب #' + id, 'ok');
+      loadOrders();
     } catch (err) { toast(err.message); }
   }
 

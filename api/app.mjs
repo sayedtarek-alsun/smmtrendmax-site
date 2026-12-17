@@ -428,6 +428,108 @@ async function adminResetLink({ res, user, params, origin }) {
   return ok(res, { url: `${SITE_URL}/resetpassword?token=${token}`, expires_in_hours: RESET_HOURS }, origin);
 }
 
+
+/* ---------------------------- orders ------------------------------- */
+
+const ORDER_STATUS = ['pending', 'processing', 'completed', 'canceled'];
+
+function validLink(link) {
+  return /^https?:\/\/[^\s]{4,300}$/i.test(link);
+}
+
+async function createOrder({ res, body, user, origin }) {
+  const serviceId = Number(body.service_id ?? body.service);
+  const quantity = Math.trunc(Number(body.quantity));
+  const link = str(body.link);
+  if (!Number.isInteger(serviceId)) throw new HttpError(400, 'bad_service', 'اختر خدمة صحيحة.');
+  if (!Number.isInteger(quantity) || quantity <= 0) throw new HttpError(400, 'bad_quantity', 'الكمية لازم رقم صحيح أكبر من صفر.');
+  if (!validLink(link)) throw new HttpError(400, 'bad_link', 'اكتب لينك صحيح يبدأ بـ http أو https.');
+  if (!rateLimit(`order:${user.id}`, 30, 3600_000)) throw new HttpError(429, 'rate_limited', 'طلبات كتير. جرّب بعد شوية.');
+
+  const result = await tx(async (c) => {
+    const { rows: svcRows } = await c.query(
+      'select id, name, min, max, price from services where id = $1 and active = true', [serviceId]);
+    const svc = svcRows[0];
+    if (!svc) throw new HttpError(404, 'service_missing', 'الخدمة مش موجودة أو متوقفة.');
+    if (quantity < svc.min || quantity > svc.max) {
+      throw new HttpError(400, 'out_of_range', `الكمية لازم بين ${svc.min} و ${svc.max} للخدمة دي.`);
+    }
+    const charge = Math.round(Number(svc.price) * quantity) / 1000;
+    const chargeStr = charge.toFixed(2);
+
+    const { rows: userRows } = await c.query('select id, balance from users where id = $1 for update', [user.id]);
+    const balance = Number(userRows[0].balance);
+    if (balance < charge) {
+      throw new HttpError(400, 'insufficient', `الرصيد مش كافي. تكلفة الطلب ${chargeStr} ج.م ورصيدك ${balance.toFixed(2)} ج.م.`);
+    }
+    await c.query('update users set balance = balance - $1 where id = $2', [chargeStr, user.id]);
+    const { rows: orderRows } = await c.query(
+      `insert into orders (user_id, service_id, link, quantity, charge) values ($1,$2,$3,$4,$5) returning *`,
+      [user.id, svc.id, link, quantity, chargeStr]);
+    const order = orderRows[0];
+    await c.query(
+      `insert into wallet_tx (user_id, amount, kind, note) values ($1,$2,'order',$3)`,
+      [user.id, (-charge).toFixed(2), `طلب #${order.id} — ${svc.name}`]);
+    return {
+      order: {
+        ...order, id: Number(order.id), charge: Number(order.charge),
+        service_name: svc.name, balance: Number((balance - charge).toFixed(2)),
+      },
+    };
+  });
+  return ok(res, result, origin, 201);
+}
+
+async function myOrders({ res, user, origin }) {
+  const { rows } = await q(
+    `select o.id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note,
+            o.created_at, o.updated_at, s.name as service_name, s.platform
+       from orders o join services s on s.id = o.service_id
+      where o.user_id = $1 order by o.created_at desc limit 100`,
+    [user.id]);
+  return ok(res, { orders: rows.map((r) => ({ ...r, id: Number(r.id), charge: Number(r.charge) })) }, origin);
+}
+
+async function adminOrders({ res, user, origin }) {
+  assertAdmin(user);
+  const { rows } = await q(
+    `select o.id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.created_at,
+            u.id as user_id, u.username, s.name as service_name
+       from orders o
+       join users u on u.id = o.user_id
+       join services s on s.id = o.service_id
+      order by o.created_at desc limit 100`);
+  return ok(res, { orders: rows.map((r) => ({ ...r, id: Number(r.id), user_id: Number(r.user_id), charge: Number(r.charge) })) }, origin);
+}
+
+async function adminUpdateOrder({ res, body, user, params, origin }) {
+  assertAdmin(user);
+  const id = Number(params.id);
+  if (!Number.isInteger(id)) throw new HttpError(400, 'bad_id', 'رقم الطلب غلط.');
+  const status = body.status === undefined ? null : str(body.status);
+  if (status !== null && !ORDER_STATUS.includes(status)) throw new HttpError(400, 'bad_status', 'حالة غير معروفة.');
+  const note = body.progress_note === undefined ? undefined : (str(body.progress_note).slice(0, 200) || null);
+
+  const out = await tx(async (c) => {
+    const { rows } = await c.query('select * from orders where id = $1 for update', [id]);
+    const order = rows[0];
+    if (!order) throw new HttpError(404, 'not_found', 'الطلب مش موجود.');
+    const nextStatus = status || order.status;
+    const nextNote = note === undefined ? order.progress_note : note;
+    if (status === 'canceled' && order.status !== 'canceled') {
+      await c.query('update users set balance = balance + $1 where id = $2', [order.charge, order.user_id]);
+      await c.query(
+        `insert into wallet_tx (user_id, amount, kind, note, admin_id) values ($1,$2,'refund',$3,$4)`,
+        [order.user_id, Number(order.charge).toFixed(2), `استرداد طلب #${order.id}`, user.id]);
+    }
+    const { rows: updated } = await c.query(
+      `update orders set status = $2, progress_note = $3, updated_at = now() where id = $1 returning *`,
+      [id, nextStatus, nextNote]);
+    return { order: { ...updated[0], id: Number(updated[0].id), charge: Number(updated[0].charge) } };
+  });
+  return ok(res, out, origin);
+}
+
 /* ------------------------------------------------------------------ */
 /* routing                                                             */
 /* ------------------------------------------------------------------ */
@@ -442,6 +544,10 @@ const routes = [
   ['POST', /^\/api\/auth\/reset-confirm$/, resetConfirm, 'none'],
   ['GET', /^\/api\/services$/, listServices, 'none'],
   ['GET', /^\/api\/me\/wallet$/, myWallet, 'user'],
+  ['GET', /^\/api\/orders$/, myOrders, 'user'],
+  ['POST', /^\/api\/orders$/, createOrder, 'user'],
+  ['GET', /^\/api\/admin\/orders$/, adminOrders, 'admin'],
+  ['PATCH', /^\/api\/admin\/orders\/(\d+)$/, adminUpdateOrder, 'admin'],
   ['GET', /^\/api\/admin\/overview$/, adminOverview, 'admin'],
   ['GET', /^\/api\/admin\/services$/, adminListServices, 'admin'],
   ['POST', /^\/api\/admin\/services$/, adminCreateService, 'admin'],

@@ -11,6 +11,13 @@
     refund: 'استرداد',
   };
 
+  const STATUS = {
+    pending: { label: 'قيد الانتظار', cls: 'st-pending' },
+    processing: { label: 'جاري التنفيذ', cls: 'st-processing' },
+    completed: { label: 'مكتمل', cls: 'st-done' },
+    canceled: { label: 'ملغي', cls: 'st-cancel' },
+  };
+
   function dateLabel(iso) {
     try {
       return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
@@ -44,10 +51,38 @@
             <td class="muted">${(t.note || '').replace(/[<>&]/g, '')}</td>
           </tr>`).join('');
       }
+      renderOrders();
       root.hidden = false;
       $('#accountLoading').hidden = true;
     } catch (err) {
       $('#accountLoading').innerHTML = `<p class="err show">${err.message}</p>`;
+    }
+  }
+
+  async function renderOrders() {
+    const body = $('#ordersBody');
+    if (!body) return;
+    try {
+      const data = await API.call('/api/orders');
+      if (!data.orders.length) {
+        body.innerHTML = '<tr><td colspan="7" class="empty-cell">مفيش طلبات لسه. اختار خدمة من <a href="/services">الخدمات</a>.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.orders.map((o) => {
+        const st = STATUS[o.status] || { label: o.status, cls: '' };
+        return `<tr>
+          <td class="mono">#${o.id}</td>
+          <td><b>${(o.service_name || '').replace(/[<>&]/g, '')}</b></td>
+          <td class="small"><a href="${String(o.link).replace(/"/g, '%22')}" target="_blank" rel="noopener">${String(o.link).replace(/^https?:\/\//, '').slice(0, 38)}…</a></td>
+          <td class="mono">${Number(o.quantity).toLocaleString('en-US')}</td>
+          <td class="mono">${fmt(o.charge)} ج.م</td>
+          <td><span class="status-chip ${st.cls}">${st.label}</span>
+            ${o.progress_note ? `<div class="progress-note">${String(o.progress_note).replace(/[<>&]/g, '')}</div>` : ''}</td>
+          <td class="small muted">${dateLabel(o.created_at)}</td>
+        </tr>`;
+      }).join('');
+    } catch (err) {
+      body.innerHTML = `<tr><td colspan="7" class="empty-cell">${err.message}</td></tr>`;
     }
   }
 

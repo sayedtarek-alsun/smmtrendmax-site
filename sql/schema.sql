@@ -67,3 +67,18 @@ create table if not exists wallet_tx (
 create index if not exists wallet_tx_user_idx on wallet_tx (user_id, created_at desc);
 
 commit;
+
+-- Phase 2: orders
+create table if not exists orders (
+  id            bigserial     primary key,
+  user_id       bigint        not null references users(id) on delete cascade,
+  service_id    integer       not null references services(id),
+  link          text          not null,
+  quantity      integer       not null check (quantity > 0),
+  charge        numeric(12,2) not null check (charge >= 0),
+  status        text          not null default 'pending' check (status in ('pending','processing','completed','canceled')),
+  progress_note text,
+  created_at    timestamptz   not null default now(),
+  updated_at    timestamptz   not null default now()
+);
+create index if not exists orders_user_idx on orders (user_id, created_at desc);
