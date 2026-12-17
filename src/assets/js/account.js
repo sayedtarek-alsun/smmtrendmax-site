@@ -71,7 +71,7 @@
       body.innerHTML = data.orders.map((o) => {
         const st = STATUS[o.status] || { label: o.status, cls: '' };
         return `<tr>
-          <td class="mono">#${o.id}</td>
+          <td class="mono"><a class="row-link" href="/order?id=${o.id}">#${o.id}</a></td>
           <td><b>${(o.service_name || '').replace(/[<>&]/g, '')}</b></td>
           <td class="small"><a href="${String(o.link).replace(/"/g, '%22')}" target="_blank" rel="noopener">${String(o.link).replace(/^https?:\/\//, '').slice(0, 38)}…</a></td>
           <td class="mono">${Number(o.quantity).toLocaleString('en-US')}</td>

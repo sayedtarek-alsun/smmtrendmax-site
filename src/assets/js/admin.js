@@ -209,7 +209,7 @@
       const data = await API.call('/api/admin/orders');
       $('#orderTableBody').innerHTML = data.orders.map((o) => `
         <tr>
-          <td class="mono">#${o.id}</td>
+          <td class="mono"><a class="row-link" href="/order?id=${o.id}">#${o.id}</a></td>
           <td><b>${esc(o.username)}</b></td>
           <td class="small">${esc(o.service_name)}</td>
           <td class="small"><a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.link.replace(/^https?:\/\//, '').slice(0, 30))}…</a></td>

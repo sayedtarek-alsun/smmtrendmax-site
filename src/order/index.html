@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفاصيل الطلب — {{BRAND_TITLE}}</title>
+<meta name="description" content="تفاصيل الطلب في {{BRAND_AR}}.">
+<meta name="theme-color" content="#0A0C10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+{{SPRITE}}
+{{include:header}}
+
+<main class="app-wrap">
+  <div id="orderLoading" class="panel loading-panel">جاري تحميل الطلب…</div>
+  <div id="orderDenied" class="panel denied-panel" hidden>
+    <span class="icon-tile">{{ui:lock}}</span>
+    <h2 id="deniedTitle">مش قادرين نعرض الطلب</h2>
+    <p class="muted" id="deniedMsg">—</p>
+    <a class="btn-outline" href="/account">رجوع لحسابي</a>
+  </div>
+
+  <div id="orderRoot" hidden>
+    <div class="page-head">
+      <span class="icon-tile">{{ui:cart}}</span>
+      <h1>تفاصيل الطلب <span class="order-num" id="orderNum"></span></h1>
+      <span id="orderStatus" class="status-chip"></span>
+    </div>
+
+    <section class="panel">
+      <div class="detail-grid">
+        <div class="detail"><span class="detail-label">الخدمة</span><b id="dService">—</b></div>
+        <div class="detail"><span class="detail-label">المنصة</span><b id="dPlatform">—</b></div>
+        <div class="detail"><span class="detail-label">التصنيف</span><b id="dCategory">—</b></div>
+        <div class="detail"><span class="detail-label">الكمية</span><b id="dQty">—</b></div>
+        <div class="detail"><span class="detail-label">سعر الوحدة (لكل 1000)</span><b id="dUnit">—</b></div>
+        <div class="detail"><span class="detail-label">إجمالي التكلفة</span><b class="amount" id="dCharge">—</b></div>
+        <div class="detail"><span class="detail-label">تاريخ الطلب</span><b id="dCreated">—</b></div>
+        <div class="detail"><span class="detail-label">آخر تحديث</span><b id="dUpdated">—</b></div>
+      </div>
+
+      <div class="detail-block">
+        <span class="detail-label">القناة / اللينك</span>
+        <a id="dLink" class="link-pill" href="#" target="_blank" rel="noopener">—</a>
+      </div>
+
+      <div class="detail-block" id="noteBlock" hidden>
+        <span class="detail-label">ملاحظة التنفيذ</span>
+        <p class="progress-note" id="dNote" style="font-size:13px"></p>
+      </div>
+
+      <div class="detail-block owner-block" id="ownerBlock">
+        <span class="detail-label">صاحب الطلب</span>
+        <p><b id="dOwner">—</b> <span class="muted small" id="dOwnerEmail"></span></p>
+      </div>
+
+      <div class="panel-actions">
+        <a class="btn-outline" href="/account">طلباتي</a>
+        <a class="btn-outline" id="backAdmin" href="/admin" hidden>قسم العمليات</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+{{include:footer}}
+<script src="/assets/js/order.js"></script>
+</body>
+</html>

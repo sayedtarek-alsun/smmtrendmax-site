@@ -490,6 +490,34 @@ async function myOrders({ res, user, origin }) {
   return ok(res, { orders: rows.map((r) => ({ ...r, id: Number(r.id), charge: Number(r.charge) })) }, origin);
 }
 
+async function orderDetail({ res, user, params, origin }) {
+  const id = Number(params.id);
+  if (!Number.isInteger(id)) throw new HttpError(400, 'bad_id', 'رقم الطلب غلط.');
+  const { rows } = await q(
+    `select o.id, o.user_id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note,
+            o.created_at, o.updated_at,
+            s.name as service_name, s.platform, s.category, s.price as unit_price,
+            u.username, u.email
+       from orders o
+       join services s on s.id = o.service_id
+       join users u on u.id = o.user_id
+      where o.id = $1`, [id]);
+  const o = rows[0];
+  if (!o) throw new HttpError(404, 'not_found', 'الطلب مش موجود.');
+  const isAdmin = user.role === 'admin';
+  if (!isAdmin && Number(o.user_id) !== Number(user.id)) {
+    throw new HttpError(403, 'forbidden', 'الطلب ده مش بتاعك.');
+  }
+  return ok(res, {
+    order: {
+      ...o, id: Number(o.id), user_id: Number(o.user_id),
+      charge: Number(o.charge), unit_price: Number(o.unit_price),
+      owner: isAdmin ? { username: o.username, email: o.email } : { username: o.username },
+    },
+    viewer: { role: user.role },
+  }, origin);
+}
+
 async function adminOrders({ res, user, origin }) {
   assertAdmin(user);
   const { rows } = await q(
@@ -545,6 +573,7 @@ const routes = [
   ['GET', /^\/api\/services$/, listServices, 'none'],
   ['GET', /^\/api\/me\/wallet$/, myWallet, 'user'],
   ['GET', /^\/api\/orders$/, myOrders, 'user'],
+  ['GET', /^\/api\/orders\/(\d+)$/, orderDetail, 'user'],
   ['POST', /^\/api\/orders$/, createOrder, 'user'],
   ['GET', /^\/api\/admin\/orders$/, adminOrders, 'admin'],
   ['PATCH', /^\/api\/admin\/orders\/(\d+)$/, adminUpdateOrder, 'admin'],
