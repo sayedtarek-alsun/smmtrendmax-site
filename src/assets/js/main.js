@@ -130,6 +130,7 @@
       const data = await window.API.call('/api/services');
       if (data && Array.isArray(data.services) && data.services.length) {
         S.services = data.services.map((s) => Object.assign({}, s, { price: Number(s.price) }));
+        if (Array.isArray(data.programs)) S.programs = data.programs;
       }
     } catch (e) { /* keep the bundled catalog */ }
     const state = { platform: 'all', q: '', view: 'list', open: null };
