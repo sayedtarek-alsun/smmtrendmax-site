@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنشاء حساب — {{BRAND_TITLE}}</title>
+<meta name="description" content="اعمل حساب مجاني في {{BRAND_AR}} وابدأ أول طلب في دقائق.">
+<meta name="theme-color" content="#0A0C10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+{{SPRITE}}
+{{include:header}}
+
+<main class="auth-wrap">
+  <div class="auth-card">
+    <h1>إنشاء حساب</h1>
+    <p class="auth-sub">سجّل مجاناً في ثوانٍ وابدأ أول طلب.</p>
+    <form data-demo="إنشاء حساب" novalidate>
+      <div class="field">
+        {{uif:user}}
+        <input id="su" type="text" placeholder=" " autocomplete="username" required>
+        <label for="su">اسم المستخدم</label>
+      </div>
+      <div class="field">
+        {{uif:card}}
+        <input id="se" type="email" placeholder=" " autocomplete="email" required>
+        <label for="se">البريد الإلكتروني</label>
+      </div>
+      <div class="field">
+        {{uif:lock}}
+        <input id="sp" type="password" placeholder=" " autocomplete="new-password" required>
+        <label for="sp">كلمة المرور</label>
+        <button class="eye" type="button" aria-label="إظهار كلمة المرور">{{ui:eye}}</button>
+      </div>
+      <p class="err">كمّل الحقول التلاتة الأول.</p>
+      <button class="auth-btn" type="submit">سجّل مجاناً{{ui:arrowleft}}</button>
+    </form>
+    <div class="auth-divider">أو</div>
+    <a class="google-btn" href="/signin">{{GOOGLE_G}}إنشاء حساب بواسطة Google</a>
+    <p class="auth-alt">عندك حساب؟ <a href="/signin">تسجيل الدخول</a></p>
+  </div>
+</main>
+
+{{include:footer}}
+</body>
+</html>

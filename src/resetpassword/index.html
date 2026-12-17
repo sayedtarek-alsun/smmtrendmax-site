@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استعادة كلمة المرور — {{BRAND_TITLE}}</title>
+<meta name="description" content="استعيد كلمة مرور حسابك في {{BRAND_AR}} عبر بريدك الإلكتروني.">
+<meta name="theme-color" content="#0A0C10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+{{SPRITE}}
+{{include:header}}
+
+<main class="auth-wrap">
+  <div class="auth-card">
+    <h1>استعادة كلمة المرور</h1>
+    <p class="auth-sub">اكتب بريدك وهنبعتلك رابط تغيير كلمة المرور.</p>
+    <form data-demo="استعادة كلمة المرور" novalidate>
+      <div class="field">
+        {{uif:card}}
+        <input id="re" type="email" placeholder=" " autocomplete="email" required>
+        <label for="re">البريد الإلكتروني</label>
+      </div>
+      <p class="err">اكتب البريد الإلكتروني الأول.</p>
+      <button class="auth-btn" type="submit">أرسل رابط الاستعادة{{ui:arrowleft}}</button>
+    </form>
+    <p class="auth-alt">فاكرها؟ <a href="/signin">رجوع لتسجيل الدخول</a></p>
+  </div>
+</main>
+
+{{include:footer}}
+</body>
+</html>

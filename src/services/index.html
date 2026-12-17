@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخدمات — {{BRAND_TITLE}}</title>
+<meta name="description" content="كتالوج خدمات {{BRAND_AR}}: متابعين، لايكات، مشاهدات، مشتركين وأعضاء لكل المنصات بأسعار بالجنيه المصري.">
+<meta name="theme-color" content="#0A0C10">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+{{SPRITE}}
+{{include:header}}
+
+<main class="wrap">
+  <div class="inner">
+    <div class="page-head">
+      <span class="icon-tile">{{ui:grid}}</span>
+      <h1>الخدمات</h1>
+    </div>
+
+    <div class="filters">
+      <div class="filter-row">
+        <div class="select-wrap">
+          <select id="svcPlatform" aria-label="اختر المنصة"><option value="all">كل المنصات</option></select>
+        </div>
+        <div class="search-wrap">
+          {{ui:search}}
+          <input id="svcSearch" type="search" placeholder="ابحث عن خدمة أو رقم الخدمة…" aria-label="بحث">
+        </div>
+        <div class="view-toggle" role="group" aria-label="طريقة العرض">
+          <button class="on" data-view="list" aria-label="عرض قائمة">{{ui:list}}</button>
+          <button data-view="grid" aria-label="عرض كروت">{{ui:grid}}</button>
+        </div>
+      </div>
+      <div class="pill-row" id="pillRow" role="group" aria-label="فلتر المنصات"></div>
+    </div>
+
+    <div id="svcList"></div>
+  </div>
+</main>
+
+{{include:footer}}
+</body>
+</html>

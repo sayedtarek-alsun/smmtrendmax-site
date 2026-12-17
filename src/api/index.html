@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API — {{BRAND_TITLE}}</title>
+<meta name="description" content="توثيق API {{BRAND_AR}}: إرسال الطلبات ومتابعة حالتها وطلب التعويض برمجياً عبر HTTP POST وJSON.">
+<meta name="theme-color" content="#0A0C10">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+{{SPRITE}}
+{{include:header}}
+
+<main class="wrap">
+  <div class="inner">
+    <div class="page-head">
+      <span class="icon-tile">{{ui:code}}</span>
+      <h1>API</h1>
+    </div>
+
+    <dl class="api-defs">
+      <div class="api-def"><dt>طريقة الطلب</dt><dd><code>POST</code></dd></div>
+      <div class="api-def"><dt>الرابط</dt><dd><code>https://{{BRAND_LOWER}}.com/api/v2</code></dd></div>
+      <div class="api-def"><dt>صيغة البيانات</dt><dd><code>JSON</code> — <code>application/x-www-form-urlencoded</code></dd></div>
+      <div class="api-def"><dt>المصادقة</dt><dd><code>key</code> الموجود في صفحة الحساب</dd></div>
+    </dl>
+
+    <section class="api-sec">
+      <h2>قائمة الخدمات</h2>
+      <p class="api-desc">بترجع كل الخدمات المتاحة بأسعارها وحدودها الدنيا والقصوى ووقت التنفيذ المتوقع.</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: services</td><td class="req">مطلوب</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>RESPONSE</span><b>JSON</b></div>
+          <pre>[{ <span class="k">"service"</span>: <span class="n">1201</span>,
+  <span class="k">"name"</span>: <span class="s">"متابعين إنستجرام — جودة عالية"</span>,
+  <span class="k">"rate"</span>: <span class="s">"12 ج.م / 1000"</span>,
+  <span class="k">"min"</span>: <span class="n">100</span>, <span class="k">"max"</span>: <span class="n">100000</span>,
+  <span class="k">"refill"</span>: <span class="n">true</span>, <span class="k">"cancel"</span>: <span class="n">false</span> }]</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="api-sec">
+      <h2>إضافة طلب</h2>
+      <p class="api-desc">بترجع رقم الطلب اللي تتابع بيه الحالة بعد كده.</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: add</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">service</td><td>رقم الخدمة</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">link</td><td>رابط الحساب أو المنشور</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">quantity</td><td>الكمية المطلوبة</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">runs</td><td>عدد مرات التشغيل (لخدمات الاشتراك)</td><td class="opt">اختياري</td></tr>
+            <tr><td class="k">interval</td><td>الفاصل بين المرات بالدقائق</td><td class="opt">اختياري</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>REQUEST</span><b>JSON</b></div>
+          <pre>{ <span class="k">"key"</span>: <span class="s">"YOUR_API_KEY"</span>,
+  <span class="k">"action"</span>: <span class="s">"add"</span>,
+  <span class="k">"service"</span>: <span class="n">1201</span>,
+  <span class="k">"link"</span>: <span class="s">"https://instagram.com/your_brand"</span>,
+  <span class="k">"quantity"</span>: <span class="n">1000</span> }
+
+<span class="p">// response</span>
+{ <span class="k">"order"</span>: <span class="n">23501</span> }</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="api-sec">
+      <h2>حالة الطلب</h2>
+      <p class="api-desc">بترجع الحالة والكمية المتبقية والبداية والانتهاء.</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: status</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">order</td><td>رقم الطلب</td><td class="req">مطلوب</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>RESPONSE</span><b>JSON</b></div>
+          <pre>{ <span class="k">"charge"</span>: <span class="s">"12.00"</span>,
+  <span class="k">"start_count"</span>: <span class="s">"1240"</span>,
+  <span class="k">"status"</span>: <span class="s">"In progress"</span>,
+  <span class="k">"remains"</span>: <span class="s">"640"</span>,
+  <span class="k">"currency"</span>: <span class="s">"EGP"</span> }</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="api-sec">
+      <h2>حالة عدة طلبات</h2>
+      <p class="api-desc">بتبعت أكتر من رقم طلب في طلب واحد (حتى 100 رقم).</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: status</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">orders</td><td>أرقام الطلبات مفصولة بفاصلة</td><td class="req">مطلوب</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>RESPONSE</span><b>JSON</b></div>
+          <pre>{ <span class="k">"23501"</span>: { <span class="k">"status"</span>: <span class="s">"Completed"</span> },
+  <span class="k">"23502"</span>: { <span class="k">"status"</span>: <span class="s">"In progress"</span> } }</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="api-sec">
+      <h2>طلب تعويض</h2>
+      <p class="api-desc">للخدمات اللي عليها ضمان تعويض — بيعيد نفس الكمية على نفس الرابط.</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: refill</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">order</td><td>رقم الطلب الأصلي</td><td class="req">مطلوب</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>RESPONSE</span><b>JSON</b></div>
+          <pre>{ <span class="k">"refill"</span>: <span class="n">8812</span> }</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="api-sec">
+      <h2>تعويض لعدة طلبات</h2>
+      <p class="api-desc">أكتر من طلب تعويض في نداء واحد.</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: refill</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">orders</td><td>أرقام الطلبات مفصولة بفاصلة</td><td class="req">مطلوب</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>RESPONSE</span><b>JSON</b></div>
+          <pre>[{ <span class="k">"order"</span>: <span class="n">23501</span>, <span class="k">"refill"</span>: <span class="n">8812</span> },
+ { <span class="k">"order"</span>: <span class="n">23502</span>, <span class="k">"refill"</span>: <span class="n">8813</span> }]</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="api-sec">
+      <h2>حالة التعويض</h2>
+      <p class="api-desc">بترجع حالة طلب التعويض.</p>
+      <div class="api-grid">
+        <table class="params">
+          <thead><tr><th>المتغير</th><th>الوصف</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="k">key</td><td>مفتاح الحساب</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">action</td><td>القيمة: refill_status</td><td class="req">مطلوب</td></tr>
+            <tr><td class="k">refill</td><td>رقم التعويض</td><td class="req">مطلوب</td></tr>
+          </tbody>
+        </table>
+        <div class="code">
+          <div class="code-bar"><span>RESPONSE</span><b>JSON</b></div>
+          <pre>{ <span class="k">"status"</span>: <span class="s">"Completed"</span> }</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+{{include:footer}}
+</body>
+</html>

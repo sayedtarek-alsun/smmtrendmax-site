@@ -1,0 +1,36 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/" aria-label="{{BRAND_AR}}">
+      <svg class="logo-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 17c4-1 5.5-5 8.5-5S16 16 21 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 11c4-1 5.5-5 8.5-5S16 10 21 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".55"/></svg>
+      <span class="logo-word">{{BRAND_EN}}</span>
+    </a>
+    <nav class="nav-desktop" aria-label="التنقل الرئيسي">
+      <a href="/signin">تسجيل الدخول</a>
+      <a href="/services">الخدمات</a>
+      <a href="/api">API</a>
+    </nav>
+    <div class="header-actions">
+      <div class="theme-chip" role="group" aria-label="المظهر">
+        <span class="on" role="button" tabindex="0" aria-label="الوضع الليلي">{{ui:moon}}</span>
+        <span role="button" tabindex="0" aria-label="الوضع النهاري">{{ui:sun}}</span>
+      </div>
+      <a class="btn-outline" href="/signin">دخول</a>
+      <a class="btn-pill" href="/signup">سجل</a>
+      <button class="hamburger" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="sheet">{{ui:menu}}</button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-label="القائمة">
+  <div class="sheet-top">
+    <a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 17c4-1 5.5-5 8.5-5S16 16 21 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 11c4-1 5.5-5 8.5-5S16 10 21 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".55"/></svg><span class="logo-word">{{BRAND_EN}}</span></a>
+    <button class="sheet-close" id="sheetClose" aria-label="إغلاق القائمة">{{ui:close}}</button>
+  </div>
+  <a class="sheet-link" href="/signin">تسجيل الدخول</a>
+  <a class="sheet-link" href="/services">الخدمات</a>
+  <a class="sheet-link" href="/api">API</a>
+  <div class="sheet-cta">
+    <a class="btn-outline" href="/signin">دخول</a>
+    <a class="btn-primary" href="/signup">سجل</a>
+  </div>
+</div>
