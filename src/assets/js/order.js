@@ -29,6 +29,12 @@
       chip.className = 'status-chip ' + st.cls;
 
       $('#dService').textContent = o.service_name;
+      if (o.service_description) {
+        const d = document.createElement('div');
+        d.className = 'muted small';
+        d.textContent = o.service_description;
+        $('#dService').after(d);
+      }
       $('#dPlatform').textContent = PLATFORM[o.platform] || o.platform;
       $('#dCategory').textContent = o.category;
       $('#dQty').textContent = Number(o.quantity).toLocaleString('en-US');

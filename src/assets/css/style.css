@@ -633,3 +633,14 @@ h1,h2,h3,h4,p{margin:0}
 .link-pill{display:inline-block;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:12px;
   background:var(--bg);border:1px solid var(--border);border-radius:var(--r-8);padding:8px 12px;color:var(--accent-2);word-break:break-all}
 .row-link{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px}
+
+/* programs */
+.prog-tag{display:inline-block;font-size:10px;font-weight:700;color:var(--accent-2);background:var(--accent-wash);
+  border:1px solid var(--accent-wash-border);border-radius:var(--r-pill);padding:1px 8px;margin-inline-end:8px;vertical-align:middle}
+.cat.is-program{background:linear-gradient(135deg,rgba(234,30,99,.07),transparent 60%);border:1px solid var(--accent-wash-border)}
+.svc-desc{font-size:11.5px;color:var(--muted);font-weight:400;margin-top:4px}
+
+.program-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-16)}
+.program-bar .search-input{height:32px;min-width:150px;font-size:11.5px}
+.ff.wide{grid-column:1 / -1}

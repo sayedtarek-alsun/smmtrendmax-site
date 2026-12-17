@@ -9,7 +9,7 @@
   const fmt = (v) => API.money(v);
 
   const PLATFORMS = (window.SITE ? window.SITE.platforms : []).map((p) => ({ key: p.key, name: p.name }));
-  let state = { tab: 'overview', services: [], editing: null, users: [] };
+  let state = { tab: 'overview', services: [], editing: null, users: [], programs: [] };
 
   function setTab(tab) {
     state.tab = tab;
@@ -38,6 +38,22 @@
   function platformName(key) {
     const p = PLATFORMS.find((x) => x.key === key);
     return p ? p.name : key;
+  }
+
+  async function loadPrograms() {
+    try {
+      const data = await API.call('/api/admin/programs');
+      state.programs = data.programs;
+      const sel = $('#f_program');
+      if (sel) {
+        const current = sel.value;
+        sel.innerHTML = '<option value="">بدون قسم</option>' +
+          state.programs.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.service_count})</option>`).join('');
+        sel.value = current;
+      }
+      const list = $('#progList');
+      if (list) list.textContent = state.programs.map((p) => `${p.name} (${p.service_count})`).join(' · ') || 'مفيش أقسام بعد';
+    } catch (err) { toast(err.message); }
   }
 
   async function loadServices() {
@@ -102,6 +118,8 @@
     $('#f_price').value = svc ? svc.price : 10;
     $('#f_sort').value = svc ? svc.sort : 0;
     $('#f_badge').value = svc && svc.badge ? svc.badge : '';
+    $('#f_desc').value = svc && svc.description ? svc.description : '';
+    $('#f_program').value = svc && svc.program_id ? String(svc.program_id) : '';
     $('#f_refill').checked = !!(svc && svc.refill);
     $('#f_cancel').checked = !!(svc && svc.cancel);
     $('#f_active').checked = svc ? !!svc.active : true;
@@ -121,6 +139,8 @@
       price: Number($('#f_price').value),
       sort: Number($('#f_sort').value),
       badge: $('#f_badge').value || null,
+      description: $('#f_desc').value.trim() || null,
+      program_id: $('#f_program').value || null,
       refill: $('#f_refill').checked,
       cancel: $('#f_cancel').checked,
       active: $('#f_active').checked,
@@ -285,6 +305,17 @@
     $('#svcFilter').addEventListener('input', renderServices);
     $('#userFilter').addEventListener('input', () => { clearTimeout(state.userTimer); state.userTimer = setTimeout(loadUsers, 250); });
     $('#newSvcBtn').addEventListener('click', () => openEditor(null));
+    $('#addProg').addEventListener('click', async () => {
+      const name = $('#progName').value.trim();
+      if (!name) { toast('اكتب اسم القسم'); return; }
+      try {
+        await API.call('/api/admin/programs', { method: 'POST', body: { name, description: $('#progDesc').value.trim() } });
+        $('#progName').value = ''; $('#progDesc').value = '';
+        toast('اتضاف القسم', 'ok');
+        loadPrograms();
+      } catch (err) { toast(err.message); }
+    });
+    loadPrograms();
     $('#editorCancel').addEventListener('click', () => { $('#svcEditor').hidden = true; state.editing = null; });
     $('#copyLink').addEventListener('click', async () => {
       const v = $('#linkValue').value;

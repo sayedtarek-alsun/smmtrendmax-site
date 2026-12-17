@@ -62,6 +62,14 @@
         </div>
       </div>
 
+      <div class="program-bar">
+        <span class="muted small">الأقسام / البرامج:</span>
+        <input class="search-input" id="progName" type="text" placeholder="اسم القسم الجديد…">
+        <input class="search-input" id="progDesc" type="text" placeholder="وصف مختصر (اختياري)">
+        <button class="mini" id="addProg" type="button">إضافة قسم</button>
+        <span class="muted small" id="progList"></span>
+      </div>
+
       <div class="table-scroll">
         <table class="data-table">
           <thead>
@@ -78,6 +86,8 @@
             <label class="ff"><span>رقم الخدمة</span><input id="f_id" type="number" min="1" placeholder="تلقائي"></label>
             <label class="ff"><span>اسم الخدمة</span><input id="f_name" type="text" required></label>
             <label class="ff"><span>المنصة</span><select id="f_platform"></select></label>
+            <label class="ff"><span>القسم / البرنامج</span><select id="f_program"><option value="">بدون قسم</option></select></label>
+            <label class="ff wide"><span>وصف مختصر (يظهر تحت اسم الخدمة)</span><input id="f_desc" type="text" placeholder="مثال: 1000 مشترك حقيقيين + 4000 ساعة مشاهدة علنية"></label>
             <label class="ff"><span>التصنيف</span><input id="f_category" type="text" list="catList" required><datalist id="catList"></datalist></label>
             <label class="ff"><span>الحد الأدنى</span><input id="f_min" type="number" min="1" required></label>
             <label class="ff"><span>الحد الأقصى</span><input id="f_max" type="number" min="1" required></label>

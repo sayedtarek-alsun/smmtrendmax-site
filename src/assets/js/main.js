@@ -172,27 +172,42 @@
         return;
       }
       const groups = new Map();
+      const progs = S.programs || [];
       list.forEach((sv) => {
+        if (sv.program_id) {
+          const prog = progs.find((p) => Number(p.id) === Number(sv.program_id));
+          const key = 'prog|' + sv.program_id;
+          if (!groups.has(key)) {
+            groups.set(key, {
+              label: prog ? prog.name : 'قسم',
+              desc: prog && prog.description ? prog.description : '',
+              isProgram: true,
+              items: [],
+            });
+          }
+          groups.get(key).items.push(sv);
+          return;
+        }
         const plat = S.platforms.find((p) => p.key === sv.platform);
         const key = sv.platform + '|' + sv.category;
         if (!groups.has(key)) groups.set(key, { label: `${sv.category} ${plat ? plat.name : ''}`, items: [] });
         groups.get(key).items.push(sv);
       });
       svcRoot.innerHTML = Array.from(groups.entries()).map(([key, g], idx) => `
-        <details class="cat" ${idx < 2 || state.open === key ? 'open' : ''} data-key="${key}">
-          <summary><span class="cat-name">${g.label}<span class="cat-count">${g.items.length}</span></span><span class="cat-chev"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+        <details class="cat ${g.isProgram ? 'is-program' : ''}" ${g.isProgram || idx < 2 || state.open === key ? 'open' : ''} data-key="${key}">
+          <summary><span class="cat-name">${g.isProgram ? '<span class="prog-tag">برنامج</span>' : ''}${g.label}<span class="cat-count">${g.items.length}</span></span><span class="cat-chev"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
           <div class="svc-list ${state.view === 'grid' ? 'is-grid' : ''}">
             ${g.items.map((sv) => state.view === 'grid' ? `
               <div class="svc grid-view">
                 <div class="svc-id">#${sv.id}</div>
-                <div class="svc-name">${sv.name} <span class="svc-flags">${flags(sv)}</span></div>
+                <div class="svc-name">${sv.name} <span class="svc-flags">${flags(sv)}</span>${sv.description ? `<div class="svc-desc">${sv.description}</div>` : ''}</div>
                 <div class="svc-meta">${sv.min.toLocaleString('en-US')} – ${sv.max.toLocaleString('en-US')} · ${sv.time}</div>
                 <div class="svc-price">${money(sv.price)}</div>
                 <a class="svc-order" href="/signup"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>اطلب</a>
               </div>` : `
               <div class="svc">
                 <div class="svc-id">#${sv.id}</div>
-                <div class="svc-name">${sv.name} <span class="svc-flags">${flags(sv)}</span></div>
+                <div class="svc-name">${sv.name} <span class="svc-flags">${flags(sv)}</span>${sv.description ? `<div class="svc-desc">${sv.description}</div>` : ''}</div>
                 <div class="svc-meta">${sv.min.toLocaleString('en-US')} – ${sv.max.toLocaleString('en-US')} · ${sv.time}</div>
                 <div class="svc-price">${money(sv.price)}</div>
                 <a class="svc-order" href="/signup"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>اطلب</a>

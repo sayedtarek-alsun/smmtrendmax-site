@@ -248,12 +248,14 @@ async function resetConfirm({ res, body, origin }) {
 }
 
 async function listServices({ res, origin }) {
-  const { rows } = await q(
-    `select id, name, platform, category, min, max, time, price, refill, cancel, badge
-       from services where active = true order by sort, id`
-  );
+  const [{ rows }, { rows: programs }] = await Promise.all([
+    q(`select id, name, platform, category, min, max, time, price, refill, cancel, badge, description, program_id
+         from services where active = true order by sort, id`),
+    q(`select id, name, description, sort from programs where active = true order by sort, id`),
+  ]);
   return ok(res, {
     services: rows.map((r) => ({ ...r, price: Number(r.price) })),
+    programs,
   }, origin);
 }
 
@@ -305,6 +307,9 @@ const serviceFields = (body) => ({
   badge: str(body.badge) || null,
   active: body.active === undefined ? true : Boolean(body.active),
   sort: Number.isFinite(Number(body.sort)) ? Number(body.sort) : 0,
+  description: str(body.description) || null,
+  program_id: body.program_id === null || body.program_id === '' || body.program_id === undefined
+    ? null : Number(body.program_id),
 });
 
 function validateService(s) {
@@ -333,9 +338,9 @@ async function adminCreateService({ res, body, user, origin }) {
   const dupe = await q('select 1 from services where id = $1', [id]);
   if (dupe.rowCount) throw new HttpError(409, 'dupe_id', `فيه خدمة بنفس الرقم #${id} بالفعل.`);
   const { rows } = await q(
-    `insert into services (id, name, platform, category, min, max, time, price, refill, cancel, badge, active, sort)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
-    [id, s.name, s.platform, s.category, s.min, s.max, s.time, s.price, s.refill, s.cancel, s.badge, s.active, s.sort]
+    `insert into services (id, name, platform, category, min, max, time, price, refill, cancel, badge, active, sort, description, program_id)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
+    [id, s.name, s.platform, s.category, s.min, s.max, s.time, s.price, s.refill, s.cancel, s.badge, s.active, s.sort, s.description, s.program_id]
   );
   return ok(res, { service: { ...rows[0], price: Number(rows[0].price) } }, origin, 201);
 }
@@ -352,15 +357,54 @@ async function adminUpdateService({ res, body, user, params, origin }) {
     min: Number(merged.min), max: Number(merged.max), time: merged.time,
     price: Number(merged.price), refill: Boolean(merged.refill), cancel: Boolean(merged.cancel),
     badge: merged.badge || null, active: Boolean(merged.active), sort: Number(merged.sort) || 0,
+    description: merged.description || null,
+    program_id: merged.program_id === null || merged.program_id === '' ? null : Number(merged.program_id),
   };
   validateService(s);
   const { rows } = await q(
     `update services set name=$2, platform=$3, category=$4, min=$5, max=$6, time=$7, price=$8,
-            refill=$9, cancel=$10, badge=$11, active=$12, sort=$13, updated_at=now()
+            refill=$9, cancel=$10, badge=$11, active=$12, sort=$13, description=$14, program_id=$15, updated_at=now()
       where id=$1 returning *`,
-    [id, s.name, s.platform, s.category, s.min, s.max, s.time, s.price, s.refill, s.cancel, s.badge, s.active, s.sort]
+    [id, s.name, s.platform, s.category, s.min, s.max, s.time, s.price, s.refill, s.cancel, s.badge, s.active, s.sort, s.description, s.program_id]
   );
   return ok(res, { service: { ...rows[0], price: Number(rows[0].price) } }, origin);
+}
+
+async function adminPrograms({ res, user, origin }) {
+  assertAdmin(user);
+  const { rows } = await q(
+    `select p.*, (select count(*) from services s where s.program_id = p.id)::int as service_count
+       from programs p order by p.sort, p.id`);
+  return ok(res, { programs: rows }, origin);
+}
+
+async function adminCreateProgram({ res, body, user, origin }) {
+  assertAdmin(user);
+  const name = str(body.name);
+  if (!name || name.length > 120) throw new HttpError(400, 'bad_name', 'اسم القسم مطلوب (أقل من 120 حرف).');
+  const description = str(body.description).slice(0, 300) || null;
+  const sort = Number.isFinite(Number(body.sort)) ? Number(body.sort) : 0;
+  const dupe = await q('select 1 from programs where lower(name) = lower($1)', [name]);
+  if (dupe.rowCount) throw new HttpError(409, 'dupe', 'فيه قسم بنفس الاسم بالفعل.');
+  const { rows } = await q(
+    `insert into programs (name, description, sort) values ($1,$2,$3) returning *`, [name, description, sort]);
+  return ok(res, { program: rows[0] }, origin, 201);
+}
+
+async function adminUpdateProgram({ res, body, user, params, origin }) {
+  assertAdmin(user);
+  const id = Number(params.id);
+  if (!Number.isInteger(id)) throw new HttpError(400, 'bad_id', 'رقم القسم غلط.');
+  const sets = [];
+  const vals = [id];
+  if (body.name !== undefined) { sets.push(`name = $${vals.push(str(body.name))}`); }
+  if (body.description !== undefined) { sets.push(`description = $${vals.push(str(body.description) || null)}`); }
+  if (body.sort !== undefined) { sets.push(`sort = $${vals.push(Number(body.sort) || 0)}`); }
+  if (body.active !== undefined) { sets.push(`active = $${vals.push(Boolean(body.active))}`); }
+  if (!sets.length) throw new HttpError(400, 'nothing', 'مفيش حاجة تتعدل.');
+  const { rows } = await q(`update programs set ${sets.join(', ')} where id = $1 returning *`, vals);
+  if (!rows[0]) throw new HttpError(404, 'not_found', 'القسم مش موجود.');
+  return ok(res, { program: rows[0] }, origin);
 }
 
 async function adminUsers({ res, user, url, origin }) {
@@ -496,7 +540,7 @@ async function orderDetail({ res, user, params, origin }) {
   const { rows } = await q(
     `select o.id, o.user_id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note,
             o.created_at, o.updated_at,
-            s.name as service_name, s.platform, s.category, s.price as unit_price,
+            s.name as service_name, s.platform, s.category, s.price as unit_price, s.description as service_description,
             u.username, u.email
        from orders o
        join services s on s.id = o.service_id
@@ -581,6 +625,9 @@ const routes = [
   ['GET', /^\/api\/admin\/services$/, adminListServices, 'admin'],
   ['POST', /^\/api\/admin\/services$/, adminCreateService, 'admin'],
   ['PATCH', /^\/api\/admin\/services\/(\d+)$/, adminUpdateService, 'admin'],
+  ['GET', /^\/api\/admin\/programs$/, adminPrograms, 'admin'],
+  ['POST', /^\/api\/admin\/programs$/, adminCreateProgram, 'admin'],
+  ['PATCH', /^\/api\/admin\/programs\/(\d+)$/, adminUpdateProgram, 'admin'],
   ['GET', /^\/api\/admin\/users$/, adminUsers, 'admin'],
   ['POST', /^\/api\/admin\/users\/(\d+)\/balance$/, adminCredit, 'admin'],
   ['GET', /^\/api\/admin\/reset-requests$/, adminResetRequests, 'admin'],

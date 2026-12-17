@@ -82,3 +82,15 @@ create table if not exists orders (
   updated_at    timestamptz   not null default now()
 );
 create index if not exists orders_user_idx on orders (user_id, created_at desc);
+
+-- Catalog programs (sections) + service description
+create table if not exists programs (
+  id          serial      primary key,
+  name        text        not null unique,
+  description text,
+  sort        integer     not null default 0,
+  active      boolean     not null default true,
+  created_at  timestamptz not null default now()
+);
+alter table services add column if not exists program_id integer references programs(id) on delete set null;
+alter table services add column if not exists description text;
