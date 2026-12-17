@@ -72,7 +72,7 @@
         const st = STATUS[o.status] || { label: o.status, cls: '' };
         return `<tr>
           <td class="mono"><a class="row-link" href="/order?id=${o.id}">#${o.id}</a></td>
-          <td><b>${(o.service_name || '').replace(/[<>&]/g, '')}</b>${o.channel_name ? `<div class="muted small">${String(o.channel_name).replace(/[<>&]/g, '')}</div>` : ''}</td>
+          <td><b>${(o.service_name || '').replace(/[<>&]/g, '')}</b>${o.channel_name ? `<div class="muted small">${String(o.channel_name).replace(/[<>&]/g, '')}</div>` : ''}${Array.isArray(o.items) && o.items.length ? `<div class="muted small">${o.items.map((i) => String(i.label || '').replace(/[<>&]/g, '')).join(' + ')}</div>` : ''}</td>
           <td class="small"><a href="${String(o.link).replace(/"/g, '%22')}" target="_blank" rel="noopener">${String(o.link).replace(/^https?:\/\//, '').slice(0, 38)}…</a></td>
           <td class="mono">${Number(o.quantity).toLocaleString('en-US')}</td>
           <td class="mono">${fmt(o.charge)} ج.م</td>

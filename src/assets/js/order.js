@@ -42,6 +42,11 @@
       $('#dCharge').textContent = API.money(o.charge) + ' ج.م';
       $('#dCreated').textContent = dateLabel(o.created_at);
       $('#dUpdated').textContent = dateLabel(o.updated_at);
+      const items = Array.isArray(o.items) ? o.items : null;
+      if (items && items.length) {
+        $('#itemsBlock').hidden = false;
+        $('#dItems').innerHTML = items.map((it) => `<li>${String(it.label || '').replace(/[<>&]/g, '')}</li>`).join('');
+      }
       if (o.channel_name) {
         const ch = document.createElement('div');
         ch.className = 'channel-name';

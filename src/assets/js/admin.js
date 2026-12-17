@@ -231,7 +231,7 @@
         <tr>
           <td class="mono"><a class="row-link" href="/order?id=${o.id}">#${o.id}</a></td>
           <td><b>${esc(o.username)}</b></td>
-          <td class="small">${esc(o.service_name)}${o.channel_name ? `<div class="muted small">${esc(o.channel_name)}</div>` : ''}</td>
+          <td class="small">${esc(o.service_name)}${o.channel_name ? `<div class="muted small">${esc(o.channel_name)}</div>` : ''}${Array.isArray(o.items) && o.items.length ? `<div class="muted small">${o.items.map((i) => esc(i.label)).join(' + ')}</div>` : ''}</td>
           <td class="small"><a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.link.replace(/^https?:\/\//, '').slice(0, 30))}…</a></td>
           <td class="mono">${Number(o.quantity).toLocaleString('en-US')}</td>
           <td class="mono">${fmt(o.charge)}</td>

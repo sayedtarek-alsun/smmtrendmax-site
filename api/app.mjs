@@ -486,6 +486,9 @@ async function createOrder({ res, body, user, origin }) {
   const quantity = Math.trunc(Number(body.quantity));
   const link = str(body.link);
   const channelName = str(body.channel_name).slice(0, 120) || null;
+  const items = Array.isArray(body.items) && body.items.length
+    ? body.items.slice(0, 10).map((it) => ({ label: str(it && it.label).slice(0, 120), qty: Number(it && it.qty) || null }))
+    : null;
   if (!Number.isInteger(serviceId)) throw new HttpError(400, 'bad_service', 'اختر خدمة صحيحة.');
   if (!Number.isInteger(quantity) || quantity <= 0) throw new HttpError(400, 'bad_quantity', 'الكمية لازم رقم صحيح أكبر من صفر.');
   if (!validLink(link)) throw new HttpError(400, 'bad_link', 'اكتب لينك صحيح يبدأ بـ http أو https.');
@@ -509,8 +512,8 @@ async function createOrder({ res, body, user, origin }) {
     }
     await c.query('update users set balance = balance - $1 where id = $2', [chargeStr, user.id]);
     const { rows: orderRows } = await c.query(
-      `insert into orders (user_id, service_id, link, quantity, charge, channel_name) values ($1,$2,$3,$4,$5,$6) returning *`,
-      [user.id, svc.id, link, quantity, chargeStr, channelName]);
+      `insert into orders (user_id, service_id, link, quantity, charge, channel_name, items) values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+      [user.id, svc.id, link, quantity, chargeStr, channelName, items ? JSON.stringify(items) : null]);
     const order = orderRows[0];
     await c.query(
       `insert into wallet_tx (user_id, amount, kind, note) values ($1,$2,'order',$3)`,
@@ -527,7 +530,7 @@ async function createOrder({ res, body, user, origin }) {
 
 async function myOrders({ res, user, origin }) {
   const { rows } = await q(
-    `select o.id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.channel_name,
+    `select o.id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.channel_name, o.items,
             o.created_at, o.updated_at, s.name as service_name, s.platform
        from orders o join services s on s.id = o.service_id
       where o.user_id = $1 order by o.created_at desc limit 100`,
@@ -539,7 +542,7 @@ async function orderDetail({ res, user, params, origin }) {
   const id = Number(params.id);
   if (!Number.isInteger(id)) throw new HttpError(400, 'bad_id', 'رقم الطلب غلط.');
   const { rows } = await q(
-    `select o.id, o.user_id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.channel_name,
+    `select o.id, o.user_id, o.service_id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.channel_name, o.items,
             o.created_at, o.updated_at,
             s.name as service_name, s.platform, s.category, s.price as unit_price, s.description as service_description,
             u.username, u.email
@@ -566,7 +569,7 @@ async function orderDetail({ res, user, params, origin }) {
 async function adminOrders({ res, user, origin }) {
   assertAdmin(user);
   const { rows } = await q(
-    `select o.id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.channel_name, o.created_at,
+    `select o.id, o.link, o.quantity, o.charge, o.status, o.progress_note, o.channel_name, o.items, o.created_at,
             u.id as user_id, u.username, s.name as service_name
        from orders o
        join users u on u.id = o.user_id
