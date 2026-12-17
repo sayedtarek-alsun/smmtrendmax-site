@@ -35,7 +35,7 @@
       $('#balance').textContent = fmt(wallet.balance);
       $('#since').textContent = dateLabel(user.created_at);
       const roleChip = $('#roleChip');
-      roleChip.textContent = user.role === 'admin' ? 'أدمن' : 'عضو';
+      roleChip.textContent = user.role === 'admin' ? 'سيد طارق' : 'عضو';
       roleChip.className = 'chip-role' + (user.role === 'admin' ? ' is-admin' : '');
       if (user.role === 'admin') $('#adminLink').hidden = false;
 

@@ -60,6 +60,21 @@
         <p><b id="dOwner">—</b> <span class="muted small" id="dOwnerEmail"></span></p>
       </div>
 
+      <div class="detail-block admin-order-controls" id="adminControls" hidden>
+        <span class="detail-label">تغيير الحالة (بيتحفظ فورًا)</span>
+        <div class="order-controls">
+          <select id="ostSelect" class="mini-input">
+            <option value="pending">قيد الانتظار</option>
+            <option value="processing">جاري التنفيذ</option>
+            <option value="completed">مكتمل</option>
+            <option value="canceled">ملغي</option>
+          </select>
+          <input id="onoteInput" class="mini-input wide" type="text" placeholder="سطر يظهر للعميل تحت الحالة">
+          <button class="mini" id="saveOrderBtn" type="button">حفظ</button>
+        </div>
+        <p class="muted small" id="saveState"></p>
+      </div>
+
       <div class="panel-actions">
         <a class="btn-outline" href="/account">طلباتي</a>
         <a class="btn-outline" id="backAdmin" href="/admin" hidden>قسم العمليات</a>

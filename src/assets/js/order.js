@@ -55,7 +55,35 @@
         $('#dOwnerEmail').textContent = o.owner.email;
         $('#ownerBlock').hidden = false;
       }
-      if (data.viewer.role === 'admin') $('#backAdmin').hidden = false;
+      if (data.viewer.role === 'admin') {
+        $('#backAdmin').hidden = false;
+        $('#adminControls').hidden = false;
+        $('#ostSelect').value = o.status;
+        $('#onoteInput').value = o.progress_note || '';
+        const save = async () => {
+          const status = $('#ostSelect').value;
+          const progress_note = $('#onoteInput').value.trim();
+          try {
+            await API.call('/api/admin/orders/' + o.id, { method: 'PATCH', body: { status, progress_note } });
+            const st = STATUS[status] || { label: status, cls: '' };
+            chip.textContent = st.label;
+            chip.className = 'status-chip ' + st.cls;
+            if (progress_note) {
+              $('#noteBlock').hidden = false;
+              $('#dNote').textContent = progress_note;
+            } else {
+              $('#noteBlock').hidden = true;
+            }
+            $('#saveState').textContent = 'اتحفظ ✓';
+            setTimeout(() => { $('#saveState').textContent = ''; }, 2500);
+          } catch (err) {
+            $('#saveState').textContent = err.message;
+          }
+        };
+        $('#ostSelect').addEventListener('change', save);
+        $('#onoteInput').addEventListener('change', save);
+        $('#saveOrderBtn').addEventListener('click', save);
+      }
 
       $('#orderLoading').hidden = true;
       $('#orderRoot').hidden = false;

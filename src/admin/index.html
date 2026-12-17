@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة الأدمن — {{BRAND_TITLE}}</title>
-<meta name="description" content="لوحة إدارة {{BRAND_AR}}: الخدمات، المستخدمون، الأرصدة وطلبات الاستعادة.">
+<title>لوحة التحكم — {{BRAND_TITLE}}</title>
+<meta name="description" content="لوحة تحكم {{BRAND_AR}}: الخدمات، المستخدمون، الأرصدة والطلبات.">
 <meta name="theme-color" content="#0A0C10">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -22,15 +22,15 @@
 
   <div id="adminDenied" class="panel denied-panel" hidden>
     <span class="icon-tile">{{ui:lock}}</span>
-    <h2>الصفحة دي للأدمن بس</h2>
-    <p class="muted">سجّل دخول بحساب أدمن، أو ارجع لـ<a href="/account">حسابك</a>.</p>
+    <h2>الصفحة دي لصاحب الموقع بس</h2>
+    <p class="muted">سجّل دخول بحساب صاحب الموقع، أو ارجع لـ<a href="/account">حسابك</a>.</p>
   </div>
 
   <div id="adminRoot" hidden>
     <div class="page-head admin-head">
       <span class="icon-tile">{{ui:grid}}</span>
-      <h1>لوحة الأدمن</h1>
-      <span class="who-pill">داخل كـ <b id="who">—</b></span>
+      <h1>لوحة التحكم</h1>
+      <span class="who-pill">داخل كـ <b id="who">سيد طارق</b></span>
       <button class="btn-outline danger" id="logoutBtn" type="button">خروج</button>
     </div>
 
@@ -45,7 +45,7 @@
     <section class="panel" data-panel="overview">
       <div class="stats">
         <div class="stat"><span class="stat-label">المستخدمون</span><b id="statUsers">—</b></div>
-        <div class="stat"><span class="stat-label">أدمن</span><b id="statAdmins">—</b></div>
+        <div class="stat"><span class="stat-label">حساب سيد طارق</span><b id="statAdmins">—</b></div>
         <div class="stat"><span class="stat-label">الخدمات الظاهرة / الكل</span><b id="statServices">—</b></div>
         <div class="stat"><span class="stat-label">إجمالي أرصدة العملاء</span><b id="statBalance">—</b></div>
         <div class="stat"><span class="stat-label">طلبات استعادة مفتوحة</span><b id="statResets">—</b></div>

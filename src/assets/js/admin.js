@@ -176,7 +176,7 @@
       $('#userTableBody').innerHTML = data.users.map((u) => `
         <tr>
           <td class="mono">#${u.id}</td>
-          <td><b>${esc(u.username)}</b>${u.role === 'admin' ? ' <span class="chip-role is-admin">أدمن</span>' : ''}
+          <td><b>${esc(u.username)}</b>${u.role === 'admin' ? ' <span class="chip-role is-admin">سيد طارق</span>' : ''}
             <div class="muted small">${esc(u.email)}</div></td>
           <td class="mono">${fmt(u.balance)}</td>
           <td class="small muted">${u.last_login_at ? new Date(u.last_login_at).toLocaleDateString('ar-EG') : '—'}</td>
@@ -199,7 +199,7 @@
     try {
       const data = await API.call('/api/admin/users/' + id + '/balance', {
         method: 'POST',
-        body: { amount, note: 'شحن يدوي من لوحة الأدمن' },
+        body: { amount, note: 'شحن يدوي من لوحة التحكم' },
       });
       toast(`رصيد ${data.user.username} بقى ${fmt(data.user.balance)} ج.م`, 'ok');
       input.value = '';
@@ -245,16 +245,23 @@
         </tr>`).join('') || '<tr><td colspan="9" class="empty-cell">مفيش طلبات لسه.</td></tr>';
 
       $$('[data-order]').forEach((b) => b.addEventListener('click', () => saveOrder(Number(b.dataset.order))));
+      // saving happens as soon as the status or the customer line changes
+      data.orders.forEach((o) => {
+        const st = $('#ost-' + o.id);
+        const nt = $('#onote-' + o.id);
+        if (st) st.addEventListener('change', () => saveOrder(o.id, true));
+        if (nt) nt.addEventListener('change', () => saveOrder(o.id, true));
+      });
     } catch (err) { toast(err.message); }
   }
 
-  async function saveOrder(id) {
+  async function saveOrder(id, silent) {
     const status = $('#ost-' + id).value;
     const progress_note = $('#onote-' + id).value.trim();
     try {
       await API.call('/api/admin/orders/' + id, { method: 'PATCH', body: { status, progress_note } });
-      toast('اتحدث الطلب #' + id, 'ok');
-      loadOrders();
+      toast('اتحفظ الطلب #' + id, 'ok');
+      if (!silent) loadOrders();
     } catch (err) { toast(err.message); }
   }
 
@@ -293,7 +300,7 @@
     }
     $('#adminRoot').hidden = false;
     $('#adminLoading').hidden = true;
-    $('#who').textContent = user.username;
+    $('#who').textContent = 'سيد طارق';
 
     const platformSelect = $('#f_platform');
     platformSelect.innerHTML = PLATFORMS.map((p) => `<option value="${p.key}">${esc(p.name)}</option>`).join('');
