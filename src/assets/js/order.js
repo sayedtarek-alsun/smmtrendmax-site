@@ -42,6 +42,12 @@
       $('#dCharge').textContent = API.money(o.charge) + ' ج.م';
       $('#dCreated').textContent = dateLabel(o.created_at);
       $('#dUpdated').textContent = dateLabel(o.updated_at);
+      if (o.channel_name) {
+        const ch = document.createElement('div');
+        ch.className = 'channel-name';
+        ch.textContent = 'القناة: ' + o.channel_name;
+        $('#dLink').before(ch);
+      }
       const link = $('#dLink');
       link.textContent = o.link;
       link.href = o.link;

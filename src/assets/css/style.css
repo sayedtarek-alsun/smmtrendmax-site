@@ -646,3 +646,4 @@ h1,h2,h3,h4,p{margin:0}
 .ff.wide{grid-column:1 / -1}
 
 .order-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.channel-name{font-size:13px;font-weight:700}
