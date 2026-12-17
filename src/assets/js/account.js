@@ -1,0 +1,82 @@
+/* SMMTRENDMAX — account page: profile, balance, wallet history, password. */
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const toast = (m, k) => (window.toast ? window.toast(m, k) : console.log(m));
+  const fmt = (v) => API.money(v);
+
+  const KIND = {
+    admin_credit: 'شحن من الإدارة',
+    admin_debit: 'خصم من الإدارة',
+    order: 'طلب خدمة',
+    refund: 'استرداد',
+  };
+
+  function dateLabel(iso) {
+    try {
+      return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+    } catch (e) { return iso; }
+  }
+
+  async function load() {
+    if (!API.requireLogin('/account')) return;
+    const root = $('#accountRoot');
+    try {
+      const [{ user }, wallet] = await Promise.all([API.call('/api/auth/me'), API.call('/api/me/wallet')]);
+      API.setSession(API.getToken(), user);
+      $('#who').textContent = user.username;
+      $('#whoEmail').textContent = user.email;
+      $('#balance').textContent = fmt(wallet.balance);
+      $('#since').textContent = dateLabel(user.created_at);
+      const roleChip = $('#roleChip');
+      roleChip.textContent = user.role === 'admin' ? 'أدمن' : 'عضو';
+      roleChip.className = 'chip-role' + (user.role === 'admin' ? ' is-admin' : '');
+      if (user.role === 'admin') $('#adminLink').hidden = false;
+
+      const body = $('#txBody');
+      if (!wallet.transactions.length) {
+        body.innerHTML = '<tr><td colspan="4" class="empty-cell">مفيش حركات على الرصيد لسه.</td></tr>';
+      } else {
+        body.innerHTML = wallet.transactions.map((t) => `
+          <tr>
+            <td>${dateLabel(t.created_at)}</td>
+            <td>${KIND[t.kind] || t.kind}</td>
+            <td class="${t.amount >= 0 ? 'pos' : 'neg'}">${t.amount >= 0 ? '+' : '−'}${fmt(Math.abs(t.amount))} ج.م</td>
+            <td class="muted">${(t.note || '').replace(/[<>&]/g, '')}</td>
+          </tr>`).join('');
+      }
+      root.hidden = false;
+      $('#accountLoading').hidden = true;
+    } catch (err) {
+      $('#accountLoading').innerHTML = `<p class="err show">${err.message}</p>`;
+    }
+  }
+
+  const logoutBtn = $('#logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      await API.auth.logout();
+      location.replace('/');
+    });
+  }
+
+  const pwForm = $('#pwForm');
+  if (pwForm) {
+    pwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const current = $('#curPw').value;
+      const next = $('#newPw').value;
+      const err = $('#pwErr');
+      err.classList.remove('show');
+      try {
+        await API.auth.changePassword({ current, next });
+        pwForm.reset();
+        toast('اتغيرت كلمة المرور', 'ok');
+      } catch (e2) {
+        err.textContent = e2.message;
+        err.classList.add('show');
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', load);
+})();

@@ -21,7 +21,7 @@
   <div class="auth-card">
     <h1>إنشاء حساب</h1>
     <p class="auth-sub">سجّل مجاناً في ثوانٍ وابدأ أول طلب.</p>
-    <form data-demo="إنشاء حساب" novalidate>
+    <form id="signupForm" novalidate>
       <div class="field">
         {{uif:user}}
         <input id="su" type="text" placeholder=" " autocomplete="username" required>
@@ -38,15 +38,16 @@
         <label for="sp">كلمة المرور</label>
         <button class="eye" type="button" aria-label="إظهار كلمة المرور">{{ui:eye}}</button>
       </div>
-      <p class="err">كمّل الحقول التلاتة الأول.</p>
+      <p class="err"></p>
       <button class="auth-btn" type="submit">سجّل مجاناً{{ui:arrowleft}}</button>
     </form>
     <div class="auth-divider">أو</div>
-    <a class="google-btn" href="/signin">{{GOOGLE_G}}إنشاء حساب بواسطة Google</a>
+    <a class="google-btn" href="#" data-soon="التسجيل بجوجل هيتضاف قريب.">{{GOOGLE_G}}إنشاء حساب بواسطة Google</a>
     <p class="auth-alt">عندك حساب؟ <a href="/signin">تسجيل الدخول</a></p>
   </div>
 </main>
 
 {{include:footer}}
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>

@@ -19,21 +19,44 @@
 
 <main class="auth-wrap">
   <div class="auth-card">
-    <h1>استعادة كلمة المرور</h1>
-    <p class="auth-sub">اكتب بريدك وهنبعتلك رابط تغيير كلمة المرور.</p>
-    <form data-demo="استعادة كلمة المرور" novalidate>
+    <h1 id="resetTitle">استعادة كلمة المرور</h1>
+    <p class="auth-sub" id="resetSub">اكتب بريدك وهنبعتلك لينك تغيير كلمة المرور من الدعم.</p>
+
+    <form id="resetRequestForm" novalidate>
       <div class="field">
         {{uif:card}}
         <input id="re" type="email" placeholder=" " autocomplete="email" required>
         <label for="re">البريد الإلكتروني</label>
       </div>
-      <p class="err">اكتب البريد الإلكتروني الأول.</p>
-      <button class="auth-btn" type="submit">أرسل رابط الاستعادة{{ui:arrowleft}}</button>
+      <p class="err"></p>
+      <button class="auth-btn" type="submit">أرسل طلب الاستعادة{{ui:arrowleft}}</button>
     </form>
+
+    <form id="resetConfirmForm" novalidate hidden>
+      <div class="field">
+        {{uif:lock}}
+        <input id="np" type="password" placeholder=" " autocomplete="new-password" required>
+        <label for="np">كلمة المرور الجديدة</label>
+      </div>
+      <div class="field">
+        {{uif:lock}}
+        <input id="np2" type="password" placeholder=" " autocomplete="new-password" required>
+        <label for="np2">أعد كتابة كلمة المرور</label>
+      </div>
+      <p class="err"></p>
+      <button class="auth-btn" type="submit">احفظ كلمة المرور{{ui:arrowleft}}</button>
+    </form>
+
+    <div id="resetDone" hidden>
+      <p class="auth-note" style="font-size:13px;color:var(--text)"></p>
+      <a class="auth-btn" style="margin-top:14px;text-decoration:none" href="/signin">تسجيل الدخول</a>
+    </div>
+
     <p class="auth-alt">فاكرها؟ <a href="/signin">رجوع لتسجيل الدخول</a></p>
   </div>
 </main>
 
 {{include:footer}}
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>

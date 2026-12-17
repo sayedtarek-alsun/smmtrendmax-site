@@ -114,6 +114,14 @@ function walk(dir) {
 }
 walk(SRC);
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
+
+// Runtime config for the frontend: the API origin only, never a secret.
+const apiBase = String(cfg.apiBase || '').replace(/\/+$/, '');
+fs.writeFileSync(
+  path.join(DIST, 'assets/js/config.js'),
+  `window.APP = ${JSON.stringify({ apiBase, brandEn: cfg.brandEn, brandAr: cfg.brandAr })};\n`
+);
+
 fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 
 let n = 0;

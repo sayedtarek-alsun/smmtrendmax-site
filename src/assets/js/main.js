@@ -120,23 +120,18 @@
     d.addEventListener('toggle', () => sum.setAttribute('aria-expanded', d.open ? 'true' : 'false'));
   });
 
-  /* ---------- forms (demo) ---------- */
-  $$('form[data-demo]').forEach((f) => {
-    f.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = f.dataset.demo;
-      const err = $('.err', f);
-      const filled = $$('input[required]', f).every((i) => i.value.trim().length > 0);
-      if (!filled) { if (err) err.classList.add('show'); return; }
-      if (err) err.classList.remove('show');
-      toast(name + ': تم الاستلام — النسخة التجريبية مش موصولة بلوحة تحكم لسه.', 'ok');
-    });
-  });
-
   /* ---------- services page ---------- */
   const svcRoot = $('#svcList');
   if (svcRoot && window.SITE) {
     const S = window.SITE;
+    (async function () {
+    /* the catalog comes from the API when it answers; bundled data.js is the fallback */
+    try {
+      const data = await window.API.call('/api/services');
+      if (data && Array.isArray(data.services) && data.services.length) {
+        S.services = data.services.map((s) => Object.assign({}, s, { price: Number(s.price) }));
+      }
+    } catch (e) { /* keep the bundled catalog */ }
     const state = { platform: 'all', q: '', view: 'list', open: null };
     const pillRow = $('#pillRow');
     const search = $('#svcSearch');
@@ -231,6 +226,7 @@
       render();
     }));
     render();
+    })();
   }
 
   /* ---------- current year ---------- */

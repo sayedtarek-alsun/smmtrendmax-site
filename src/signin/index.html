@@ -21,7 +21,7 @@
   <div class="auth-card">
     <h1>تسجيل الدخول</h1>
     <p class="auth-sub">ادخل على حسابك وكمّل طلباتك.</p>
-    <form data-demo="تسجيل الدخول" novalidate>
+    <form id="signinForm" novalidate>
       <div class="field">
         {{uif:user}}
         <input id="u" type="text" placeholder=" " autocomplete="username" required>
@@ -33,7 +33,7 @@
         <label for="p">كلمة المرور</label>
         <button class="eye" type="button" aria-label="إظهار كلمة المرور">{{ui:eye}}</button>
       </div>
-      <p class="err">اكتب اسم المستخدم وكلمة المرور الأول.</p>
+      <p class="err"></p>
       <div class="auth-row">
         <label class="remember"><input type="checkbox" name="remember">تذكيري</label>
         <a href="/resetpassword">نسيت كلمة المرور؟</a>
@@ -41,11 +41,12 @@
       <button class="auth-btn" type="submit">تسجيل الدخول{{ui:arrowleft}}</button>
     </form>
     <div class="auth-divider">أو</div>
-    <a class="google-btn" href="/signin">{{GOOGLE_G}}تسجيل الدخول بواسطة Google</a>
+    <a class="google-btn" href="#" data-soon="الدخول بجوجل هيتضاف قريب.">{{GOOGLE_G}}تسجيل الدخول بواسطة Google</a>
     <p class="auth-alt">ليس لديك حساب؟ <a href="/signup">سجّل مجاناً</a></p>
   </div>
 </main>
 
 {{include:footer}}
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>

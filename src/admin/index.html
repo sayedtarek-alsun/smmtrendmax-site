@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الأدمن — {{BRAND_TITLE}}</title>
+<meta name="description" content="لوحة إدارة {{BRAND_AR}}: الخدمات، المستخدمون، الأرصدة وطلبات الاستعادة.">
+<meta name="theme-color" content="#0A0C10">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+{{SPRITE}}
+{{include:header}}
+
+<main class="app-wrap">
+  <div id="adminLoading" class="panel loading-panel">جاري التحقق من الصلاحيات…</div>
+
+  <div id="adminDenied" class="panel denied-panel" hidden>
+    <span class="icon-tile">{{ui:lock}}</span>
+    <h2>الصفحة دي للأدمن بس</h2>
+    <p class="muted">سجّل دخول بحساب أدمن، أو ارجع لـ<a href="/account">حسابك</a>.</p>
+  </div>
+
+  <div id="adminRoot" hidden>
+    <div class="page-head admin-head">
+      <span class="icon-tile">{{ui:grid}}</span>
+      <h1>لوحة الأدمن</h1>
+      <span class="who-pill">داخل كـ <b id="who">—</b></span>
+      <button class="btn-outline danger" id="logoutBtn" type="button">خروج</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn on" data-tab="overview" role="tab">نظرة عامة</button>
+      <button class="tab-btn" data-tab="services" role="tab">الخدمات</button>
+      <button class="tab-btn" data-tab="users" role="tab">المستخدمون والأرصدة</button>
+      <button class="tab-btn" data-tab="resets" role="tab">طلبات الاستعادة</button>
+    </div>
+
+    <section class="panel" data-panel="overview">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">المستخدمون</span><b id="statUsers">—</b></div>
+        <div class="stat"><span class="stat-label">أدمن</span><b id="statAdmins">—</b></div>
+        <div class="stat"><span class="stat-label">الخدمات الظاهرة / الكل</span><b id="statServices">—</b></div>
+        <div class="stat"><span class="stat-label">إجمالي أرصدة العملاء</span><b id="statBalance">—</b></div>
+        <div class="stat"><span class="stat-label">طلبات استعادة مفتوحة</span><b id="statResets">—</b></div>
+      </div>
+      <p class="muted small">كل تعديل بتعمله هنا بيظهر فورًا على الموقع في صفحة <a href="/services">الخدمات</a>.</p>
+    </section>
+
+    <section class="panel" data-panel="services" hidden>
+      <div class="panel-head">
+        <h2>الخدمات <span class="muted small" id="svcCount"></span></h2>
+        <div class="panel-tools">
+          <input class="search-input" id="svcFilter" type="search" placeholder="ابحث بالاسم أو الرقم أو المنصة…">
+          <button class="btn-pill" id="newSvcBtn" type="button">+ خدمة جديدة</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>الخدمة</th><th>السعر / 1000</th><th>الحدود</th><th>التنفيذ</th><th>ضمان</th><th>الحالة</th><th></th></tr>
+          </thead>
+          <tbody id="svcTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="editor" id="svcEditor" hidden>
+        <h3 id="editorTitle">خدمة جديدة</h3>
+        <form id="svcForm" novalidate>
+          <div class="form-grid">
+            <label class="ff"><span>رقم الخدمة</span><input id="f_id" type="number" min="1" placeholder="تلقائي"></label>
+            <label class="ff"><span>اسم الخدمة</span><input id="f_name" type="text" required></label>
+            <label class="ff"><span>المنصة</span><select id="f_platform"></select></label>
+            <label class="ff"><span>التصنيف</span><input id="f_category" type="text" list="catList" required><datalist id="catList"></datalist></label>
+            <label class="ff"><span>الحد الأدنى</span><input id="f_min" type="number" min="1" required></label>
+            <label class="ff"><span>الحد الأقصى</span><input id="f_max" type="number" min="1" required></label>
+            <label class="ff"><span>السعر لكل 1000 (ج.م)</span><input id="f_price" type="number" min="0" step="0.01" required></label>
+            <label class="ff"><span>وقت التنفيذ</span><input id="f_time" type="text" placeholder="0–1 ساعة"></label>
+            <label class="ff"><span>شارة</span>
+              <select id="f_badge">
+                <option value="">بدون</option>
+                <option value="hot">الأكثر طلباً</option>
+                <option value="instant">فوري</option>
+              </select>
+            </label>
+            <label class="ff"><span>الترتيب</span><input id="f_sort" type="number" value="0"></label>
+          </div>
+          <div class="checks">
+            <label><input id="f_refill" type="checkbox"> ضمان تعويض</label>
+            <label><input id="f_cancel" type="checkbox"> إلغاء متاح</label>
+            <label><input id="f_active" type="checkbox" checked> ظاهرة في الموقع</label>
+          </div>
+          <p class="err" id="svcErr"></p>
+          <div class="editor-actions">
+            <button class="auth-btn" type="submit">حفظ</button>
+            <button class="btn-outline" type="button" id="editorCancel">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="users" hidden>
+      <div class="panel-head">
+        <h2>المستخدمون والأرصدة</h2>
+        <div class="panel-tools">
+          <input class="search-input" id="userFilter" type="search" placeholder="ابحث بالاسم أو البريد…">
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>المستخدم</th><th>الرصيد</th><th>آخر دخول</th><th>إجراءات</th></tr></thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="link-out" id="linkOut" hidden>
+        <label>لينك استعادة كلمة المرور (صالح 24 ساعة — ابعتة للعميل بنفسك):</label>
+        <div class="link-row">
+          <input id="linkValue" type="text" readonly>
+          <button class="mini" id="copyLink" type="button">نسخ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="resets" hidden>
+      <h2>طلبات استعادة كلمة المرور</h2>
+      <p class="muted small">العميل بيكتب بريده في صفحة الاستعادة، والطلب بيظهر هنا. ولّد لينك وابعتهوله.</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>المستخدم</th><th>وقت الطلب</th><th>ينتهي</th><th></th></tr></thead>
+          <tbody id="resetTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+{{include:footer}}
+<script src="/assets/js/admin.js"></script>
+</body>
+</html>

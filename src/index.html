@@ -83,7 +83,7 @@
         </span>
       </div>
 
-      <form class="capsule" data-demo="تسجيل الدخول" novalidate>
+      <form class="capsule" id="heroLogin" novalidate>
         <div class="cap-field">
           <span class="cap-icon">{{ui:user}}</span>
           <div class="float-field">
@@ -101,7 +101,7 @@
           <button class="eye" type="button" aria-label="إظهار كلمة المرور">{{ui:eye}}</button>
         </div>
         <button class="cap-submit" type="submit">تسجيل الدخول{{ui:arrowleft}}</button>
-        <p class="err">اكتب اسم المستخدم وكلمة المرور الأول.</p>
+        <p class="err"></p>
       </form>
 
       <div class="cap-meta">
@@ -110,7 +110,7 @@
       </div>
 
       <p class="have-account">ليس لديك حساب؟ <a href="/signup">سجّل مجاناً</a></p>
-      <a class="google-btn" href="/signin">{{GOOGLE_G}}تسجيل الدخول بواسطة Google</a>
+      <a class="google-btn" href="#" data-soon="الدخول بجوجل هيتضاف قريب.">{{GOOGLE_G}}تسجيل الدخول بواسطة Google</a>
     </div>
   </section>
 
